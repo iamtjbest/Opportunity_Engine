@@ -11,6 +11,8 @@ export const EDUCATION_LEVELS: EducationLevel[] = [
 
 export type OpportunityType = "scholarship" | "internship" | "fellowship" | "job" | "other";
 
+export type OpportunityOrigin = "seed" | "collected";
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -60,6 +62,7 @@ export interface Opportunity {
   summary: string;
   rawText: string;
   requirements: Requirements;
+  origin?: OpportunityOrigin;
 }
 
 export type RuleKey = "deadline" | "country" | "educationLevel" | "field" | "grade";

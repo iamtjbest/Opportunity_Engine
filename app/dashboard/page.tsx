@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { getOpportunities, toPublicUser } from "@/lib/data";
+import { loadOpportunities, toPublicUser } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { getCurrentUser } from "@/lib/session";
-import { logout } from "../actions";
+import { logout, refreshOpportunities } from "../actions";
 import Dashboard from "./Dashboard";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +12,18 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const today = todayISO();
-  const opportunities = getOpportunities();
+  const { opportunities, offline, lastCollectedAt } = await loadOpportunities();
   const pub = toPublicUser(user);
 
-  return <Dashboard user={pub} opportunities={opportunities} today={today} onLogout={logout} />;
+  return (
+    <Dashboard
+      user={pub}
+      initialOpportunities={opportunities}
+      initialOffline={offline}
+      initialLastCollectedAt={lastCollectedAt}
+      today={today}
+      onLogout={logout}
+      onRefresh={refreshOpportunities}
+    />
+  );
 }

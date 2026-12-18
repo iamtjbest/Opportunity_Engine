@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { templateExplanation, templateNextSteps } from "@/lib/explain";
+import type { IngestSummary } from "@/lib/ingest";
 import type { CheckResult, Opportunity, PublicUser, VerdictStatus } from "@/lib/types";
 import { computeStats, evaluate, VERDICT_LABEL } from "@/lib/verdict";
 import CheckBox from "@/components/CheckBox";
@@ -24,19 +25,48 @@ type Tab = "opportunities" | "list" | "profile";
 
 export default function Dashboard({
   user,
-  opportunities,
+  initialOpportunities,
+  initialOffline,
+  initialLastCollectedAt,
   today,
   onLogout,
+  onRefresh,
 }: {
   user: PublicUser;
-  opportunities: Opportunity[];
+  initialOpportunities: Opportunity[];
+  initialOffline: boolean;
+  initialLastCollectedAt: string | null;
   today: string;
   onLogout: () => Promise<void>;
+  onRefresh: () => Promise<{ summary: IngestSummary; opportunities: Opportunity[]; offline: boolean }>;
 }) {
+  const [opportunities, setOpportunities] = useState<Opportunity[]>(initialOpportunities);
+  const [offline, setOffline] = useState<boolean>(initialOffline);
+  const [lastCollectedAt, setLastCollectedAt] = useState<string | null>(initialLastCollectedAt);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("opportunities");
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const checkBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/opportunities")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { opportunities?: Opportunity[]; offline?: boolean; lastCollectedAt?: string | null } | null) => {
+        if (!active || !data?.opportunities) return;
+        setOpportunities(data.opportunities);
+        setOffline(!!data.offline);
+        setLastCollectedAt(data.lastCollectedAt ?? null);
+      })
+      .catch(() => {
+        if (active) setOffline(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const { profile, isCustomized, save: saveProfile, reset: resetProfile } = useProfile(user);
   const saved = useSavedList(user.id);
@@ -87,6 +117,28 @@ export default function Dashboard({
     setTimeout(() => {
       checkBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
+  }
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    setRefreshNote(null);
+    try {
+      const res = await onRefresh();
+      setOpportunities(res.opportunities);
+      setOffline(res.offline);
+      setLastCollectedAt(res.summary.lastCollectedAt);
+      if (res.summary.error) {
+        setRefreshNote(res.summary.error);
+      } else if (res.summary.remotiveSkippedCooldown) {
+        setRefreshNote("Added 0, skipped 0 (Remotive fetched within the last 6 hours).");
+      } else {
+        setRefreshNote(`Added ${res.summary.added}, skipped ${res.summary.skipped}.`);
+      }
+    } catch (err) {
+      setRefreshNote(err instanceof Error ? err.message : "Refresh failed.");
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   return (
@@ -198,34 +250,79 @@ export default function Dashboard({
 
         {tab === "opportunities" && (
           <div className="mt-6">
-            <div className="flex flex-wrap gap-2">
-              {(["all", "eligible", "missing_info", "not_eligible"] as Filter[]).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setFilter(f)}
-                  aria-pressed={filter === f}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
-                    filter === f ? "border-ink bg-ink text-white" : "border-black/20 bg-white hover:bg-black/5"
-                  }`}
-                >
-                  {f === "all" ? `All (${items.length})` : `${VERDICT_LABEL[f]} (${counts[f]})`}
-                </button>
-              ))}
+            {offline && (
+              <p
+                role="status"
+                className="mb-4 rounded-xl border border-missing/30 bg-missing/10 px-4 py-2.5 text-sm font-medium text-missing"
+              >
+                Offline sample data: showing built-in listings because the database is unavailable or not seeded yet.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {(["all", "eligible", "missing_info", "not_eligible"] as Filter[]).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    aria-pressed={filter === f}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
+                      filter === f ? "border-ink bg-ink text-white" : "border-black/20 bg-white hover:bg-black/5"
+                    }`}
+                  >
+                    {f === "all" ? `All (${items.length})` : `${VERDICT_LABEL[f]} (${counts[f]})`}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="rounded-xl border border-primary px-4 py-1.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white disabled:opacity-50"
+              >
+                {refreshing ? "Refreshing…" : "Refresh opportunities"}
+              </button>
             </div>
+            {(refreshNote || lastCollectedAt) && (
+              <p role="status" className="mt-2 text-sm text-ink/70">
+                {refreshNote && <span className="font-medium text-ink">{refreshNote} </span>}
+                {lastCollectedAt && (
+                  <span>
+                    Last collected at:{" "}
+                    {new Date(lastCollectedAt).toLocaleString("en-GB", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </span>
+                )}
+              </p>
+            )}
 
             <ul className="mt-4 space-y-4">
               {visible.map(({ meta, result }) => {
                 const id = result.opportunity.id;
                 const open = openId === id;
+                const opp = opportunities.find((o) => o.id === id);
+                const isRemotive = opp?.origin === "collected" && opp.source === "Remotive";
                 return (
                   <li key={id} className="rounded-2xl border border-black/10 bg-white">
                     <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-sm font-semibold uppercase tracking-wide text-primary">{result.opportunity.type}</p>
-                          <span className="rounded-full bg-black/5 px-2.5 py-0.5 text-xs font-medium text-ink/60">
-                            Sample listing
-                          </span>
+                          {isRemotive ? (
+                            <a
+                              href="https://remotive.com"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary underline"
+                            >
+                              via Remotive
+                            </a>
+                          ) : (
+                            <span className="rounded-full bg-black/5 px-2.5 py-0.5 text-xs font-medium text-ink/60">
+                              Sample listing
+                            </span>
+                          )}
                         </div>
                         <h2 className="mt-0.5 text-lg font-bold leading-snug">{result.opportunity.title}</h2>
                         <p className="text-ink/70">{result.opportunity.organisation}</p>
