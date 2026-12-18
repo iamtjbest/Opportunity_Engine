@@ -84,8 +84,13 @@ export function VerdictCard({ result, saved, onSave, onRemove }: Props) {
           </button>
         )}
         {result.opportunity.sourceUrl && (
-          <a href={result.opportunity.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
-            Open listing
+          <a
+            href={result.opportunity.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border border-primary px-4 py-2.5 font-semibold text-primary hover:bg-primary hover:text-white"
+          >
+            View and apply
           </a>
         )}
         <span className="text-sm text-ink/60">Deadline: {formatDate(requirements.deadline)}</span>

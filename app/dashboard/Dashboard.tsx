@@ -6,6 +6,7 @@ import { templateExplanation, templateNextSteps } from "@/lib/explain";
 import type { CheckResult, Opportunity, PublicUser, VerdictStatus } from "@/lib/types";
 import { computeStats, evaluate, VERDICT_LABEL } from "@/lib/verdict";
 import CheckBox from "@/components/CheckBox";
+import MyListTracker from "@/components/MyListTracker";
 import ProfilePanel from "@/components/ProfilePanel";
 import { VerdictBadge } from "@/components/VerdictBadge";
 import { VerdictCard } from "@/components/VerdictCard";
@@ -220,8 +221,13 @@ export default function Dashboard({
                   <li key={id} className="rounded-2xl border border-black/10 bg-white">
                     <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold uppercase tracking-wide text-primary">{result.opportunity.type}</p>
-                        <h2 className="text-lg font-bold leading-snug">{result.opportunity.title}</h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold uppercase tracking-wide text-primary">{result.opportunity.type}</p>
+                          <span className="rounded-full bg-black/5 px-2.5 py-0.5 text-xs font-medium text-ink/60">
+                            Sample listing
+                          </span>
+                        </div>
+                        <h2 className="mt-0.5 text-lg font-bold leading-snug">{result.opportunity.title}</h2>
                         <p className="text-ink/70">{result.opportunity.organisation}</p>
                         <p className="mt-2 text-ink/80">{meta.summary}</p>
                         <p className="mt-2 text-sm text-ink/60">
@@ -238,6 +244,16 @@ export default function Dashboard({
                       >
                         {open ? "Hide verdict" : "See why"}
                       </button>
+                      {result.opportunity.sourceUrl && (
+                        <a
+                          href={result.opportunity.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl border border-black/20 px-4 py-2 text-sm font-semibold text-ink hover:bg-black/5"
+                        >
+                          View and apply
+                        </a>
+                      )}
                       {saved.isSaved(id) ? (
                         <span className="text-sm font-semibold text-primary">✓ In my list</span>
                       ) : (
@@ -266,10 +282,17 @@ export default function Dashboard({
               </p>
             )}
             {[...saved.items]
-              .map((s) => freshById.get(s.opportunity.id) ?? s)
               .sort((a, b) => (a.requirements.deadline ?? "9999").localeCompare(b.requirements.deadline ?? "9999"))
-              .map((r) => (
-                <VerdictCard key={r.opportunity.id} result={r} saved onSave={() => {}} onRemove={() => saved.remove(r.opportunity.id)} />
+              .map((s) => (
+                <MyListTracker
+                  key={s.opportunity.id}
+                  item={s}
+                  freshResult={freshById.get(s.opportunity.id) ?? s}
+                  today={today}
+                  onStatusChange={(status) => saved.setStatus(s.opportunity.id, status)}
+                  onToggleChecklist={(idx) => saved.toggleChecklist(s.opportunity.id, idx)}
+                  onRemove={() => saved.remove(s.opportunity.id)}
+                />
               ))}
           </div>
         )}
