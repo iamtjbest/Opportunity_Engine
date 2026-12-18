@@ -1,6 +1,7 @@
 // Data access. JSON files are imported statically so they work locally and on Vercel.
 import usersData from "@/data/users.json";
 import opportunitiesData from "@/data/opportunities.json";
+import { getMeta, hasDatabaseUrl, listDbOpportunities } from "./db";
 import { evaluate } from "./verdict";
 import { templateExplanation, templateNextSteps } from "./explain";
 import type { CheckResult, Opportunity, PublicUser, UserProfile } from "./types";
@@ -29,6 +30,29 @@ export function findUserByLogin(email: string, password: string): UserProfile | 
 
 export function getOpportunities(): Opportunity[] {
   return opportunities;
+}
+
+export async function loadOpportunities(): Promise<{
+  opportunities: Opportunity[];
+  offline: boolean;
+  lastCollectedAt: string | null;
+}> {
+  if (!hasDatabaseUrl()) {
+    return { opportunities, offline: true, lastCollectedAt: null };
+  }
+  try {
+    const [rows, lastCollectedAt] = await Promise.all([
+      listDbOpportunities(),
+      getMeta("last_collected_at"),
+    ]);
+    if (rows.length === 0) {
+      return { opportunities, offline: true, lastCollectedAt };
+    }
+    return { opportunities: rows, offline: false, lastCollectedAt };
+  } catch (err) {
+    console.error("[opportunities] DB read failed, falling back to sample data:", err);
+    return { opportunities, offline: true, lastCollectedAt: null };
+  }
 }
 
 export function checkSavedOpportunity(opp: Opportunity, user: UserProfile, today: string): CheckResult {
