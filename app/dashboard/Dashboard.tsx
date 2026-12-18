@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { templateExplanation, templateNextSteps } from "@/lib/explain";
+import type { IngestSummary } from "@/lib/ingest";
 import type { CheckResult, Opportunity, PublicUser, VerdictStatus } from "@/lib/types";
 import { computeStats, evaluate, VERDICT_LABEL } from "@/lib/verdict";
 import CheckBox from "@/components/CheckBox";
@@ -29,6 +30,7 @@ export default function Dashboard({
   initialLastCollectedAt,
   today,
   onLogout,
+  onRefresh,
 }: {
   user: PublicUser;
   initialOpportunities: Opportunity[];
@@ -36,10 +38,13 @@ export default function Dashboard({
   initialLastCollectedAt: string | null;
   today: string;
   onLogout: () => Promise<void>;
+  onRefresh: () => Promise<{ summary: IngestSummary; opportunities: Opportunity[]; offline: boolean }>;
 }) {
   const [opportunities, setOpportunities] = useState<Opportunity[]>(initialOpportunities);
   const [offline, setOffline] = useState<boolean>(initialOffline);
-  const [, setLastCollectedAt] = useState<string | null>(initialLastCollectedAt);
+  const [lastCollectedAt, setLastCollectedAt] = useState<string | null>(initialLastCollectedAt);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("opportunities");
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -112,6 +117,28 @@ export default function Dashboard({
     setTimeout(() => {
       checkBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
+  }
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    setRefreshNote(null);
+    try {
+      const res = await onRefresh();
+      setOpportunities(res.opportunities);
+      setOffline(res.offline);
+      setLastCollectedAt(res.summary.lastCollectedAt);
+      if (res.summary.error) {
+        setRefreshNote(res.summary.error);
+      } else if (res.summary.remotiveSkippedCooldown) {
+        setRefreshNote("Added 0, skipped 0 (Remotive fetched within the last 6 hours).");
+      } else {
+        setRefreshNote(`Added ${res.summary.added}, skipped ${res.summary.skipped}.`);
+      }
+    } catch (err) {
+      setRefreshNote(err instanceof Error ? err.message : "Refresh failed.");
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   return (
@@ -231,20 +258,44 @@ export default function Dashboard({
                 Offline sample data: showing built-in listings because the database is unavailable or not seeded yet.
               </p>
             )}
-            <div className="flex flex-wrap gap-2">
-              {(["all", "eligible", "missing_info", "not_eligible"] as Filter[]).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setFilter(f)}
-                  aria-pressed={filter === f}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
-                    filter === f ? "border-ink bg-ink text-white" : "border-black/20 bg-white hover:bg-black/5"
-                  }`}
-                >
-                  {f === "all" ? `All (${items.length})` : `${VERDICT_LABEL[f]} (${counts[f]})`}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {(["all", "eligible", "missing_info", "not_eligible"] as Filter[]).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    aria-pressed={filter === f}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
+                      filter === f ? "border-ink bg-ink text-white" : "border-black/20 bg-white hover:bg-black/5"
+                    }`}
+                  >
+                    {f === "all" ? `All (${items.length})` : `${VERDICT_LABEL[f]} (${counts[f]})`}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="rounded-xl border border-primary px-4 py-1.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white disabled:opacity-50"
+              >
+                {refreshing ? "Refreshing…" : "Refresh opportunities"}
+              </button>
             </div>
+            {(refreshNote || lastCollectedAt) && (
+              <p role="status" className="mt-2 text-sm text-ink/70">
+                {refreshNote && <span className="font-medium text-ink">{refreshNote} </span>}
+                {lastCollectedAt && (
+                  <span>
+                    Last collected at:{" "}
+                    {new Date(lastCollectedAt).toLocaleString("en-GB", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </span>
+                )}
+              </p>
+            )}
 
             <ul className="mt-4 space-y-4">
               {visible.map(({ meta, result }) => {

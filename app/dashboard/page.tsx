@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { loadOpportunities, toPublicUser } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { getCurrentUser } from "@/lib/session";
-import { logout } from "../actions";
+import { logout, refreshOpportunities } from "../actions";
 import Dashboard from "./Dashboard";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,7 @@ export default async function DashboardPage() {
       initialLastCollectedAt={lastCollectedAt}
       today={today}
       onLogout={logout}
+      onRefresh={refreshOpportunities}
     />
   );
 }
