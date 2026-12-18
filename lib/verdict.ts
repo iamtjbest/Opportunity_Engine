@@ -279,3 +279,29 @@ export const VERDICT_LABEL: Record<VerdictStatus, string> = {
   not_eligible: "Not eligible",
   missing_info: "Missing info",
 };
+
+export interface DashboardStats {
+  eligible: number;
+  missingInfo: number;
+  closingSoon: number;
+}
+
+/** Counts Eligible, Missing info, and open deadlines closing within 30 days. */
+export function computeStats(
+  items: { verdict: Pick<Verdict, "status">; requirements: Pick<Requirements, "deadline"> }[],
+  today: string,
+): DashboardStats {
+  let eligible = 0;
+  let missingInfo = 0;
+  let closingSoon = 0;
+  for (const item of items) {
+    if (item.verdict.status === "eligible") eligible++;
+    else if (item.verdict.status === "missing_info") missingInfo++;
+    const d = item.requirements.deadline;
+    if (d && isISODate(d)) {
+      const left = daysBetween(today, d);
+      if (left >= 0 && left <= 30) closingSoon++;
+    }
+  }
+  return { eligible, missingInfo, closingSoon };
+}

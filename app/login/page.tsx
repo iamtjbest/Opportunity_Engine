@@ -8,7 +8,7 @@ export default async function LoginPage() {
 
   // Demo accounts are intentionally shown openly. Mock data only.
   const demoAccounts = getUsers().map((u) => ({
-    name: u.name,
+    name: u.name || u.id,
     email: u.email,
     password: u.password,
     blurb:
@@ -21,8 +21,9 @@ export default async function LoginPage() {
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-10">
       <div className="mb-8">
         <p className="text-4xl font-extrabold tracking-tight text-primary">Opzy</p>
-        <p className="mt-2 max-w-xl text-lg text-ink/80">
-          Paste any scholarship, internship, fellowship or job. Opzy tells you if you qualify, why, and what to do next.
+        <p className="mt-2 text-2xl font-bold tracking-tight text-ink">Never miss an opportunity that fits you</p>
+        <p className="mt-2 max-w-2xl text-base text-ink/80">
+          Opzy is a personalised opportunity discovery and tracking tool, not a job board. Relevance over volume.
         </p>
       </div>
       <LoginForm demoAccounts={demoAccounts} />

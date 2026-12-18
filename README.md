@@ -1,4 +1,6 @@
-# Opzy: know if you qualify, before you apply
+# Opzy: Never miss an opportunity that fits you
+
+Opzy is a personalised opportunity discovery and tracking tool, not a job board. Relevance over volume.
 
 **Kwara AI Summit 2.0 AI Hackathon · Track: Work · Theme: Agentic AI: Building Skills, Creating Wealth**
 

@@ -83,8 +83,8 @@ export function VerdictCard({ result, saved, onSave, onRemove }: Props) {
             Add to my list
           </button>
         )}
-        {result.opportunity.link && (
-          <a href={result.opportunity.link} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
+        {result.opportunity.sourceUrl && (
+          <a href={result.opportunity.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
             Open listing
           </a>
         )}

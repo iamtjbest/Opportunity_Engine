@@ -34,7 +34,7 @@ export function getOpportunities(): Opportunity[] {
 export function checkSavedOpportunity(opp: Opportunity, user: UserProfile, today: string): CheckResult {
   const verdict = evaluate(opp.requirements, user, today);
   return {
-    opportunity: { id: opp.id, title: opp.title, organisation: opp.organisation, type: opp.type, link: opp.link },
+    opportunity: { id: opp.id, title: opp.title, organisation: opp.organisation, type: opp.type, sourceUrl: opp.sourceUrl },
     requirements: opp.requirements,
     verdict,
     explanation: templateExplanation(verdict, opp.title),

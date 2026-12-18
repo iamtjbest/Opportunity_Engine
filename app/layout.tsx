@@ -9,8 +9,8 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Opzy: know if you qualify",
-  description: "Opzy checks scholarships, internships, fellowships and jobs against your profile and tells you if you qualify.",
+  title: "Opzy: Never miss an opportunity that fits you",
+  description: "Opzy is a personalised opportunity discovery and tracking tool, not a job board. Relevance over volume.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

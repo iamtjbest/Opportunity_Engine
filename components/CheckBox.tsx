@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { CheckResult } from "@/lib/types";
+import type { CheckResult, PublicUser } from "@/lib/types";
 import { VerdictCard } from "./VerdictCard";
 import type { useSavedList } from "./useSavedList";
 
 type Saved = ReturnType<typeof useSavedList>;
 
-export default function CheckBox({ saved }: { saved: Saved }) {
+export default function CheckBox({ saved, profile }: { saved: Saved; profile?: PublicUser }) {
   const [text, setText] = useState("");
   const [link, setLink] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,19 @@ export default function CheckBox({ saved }: { saved: Saved }) {
       const res = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, link }),
+        body: JSON.stringify({
+          text,
+          link,
+          profileEdits: profile
+            ? {
+                educationLevel: profile.educationLevel,
+                fieldOfStudy: profile.fieldOfStudy,
+                cgpa: profile.cgpa,
+                cgpaScale: profile.cgpaScale,
+                state: profile.state,
+              }
+            : undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong.");

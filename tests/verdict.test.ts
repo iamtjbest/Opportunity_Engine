@@ -5,8 +5,8 @@ import { evaluate, checkGrade, fieldMatches, countryMatches } from "@/lib/verdic
 import type { Opportunity, Requirements, UserProfile } from "@/lib/types";
 
 const TODAY = "2026-12-18";
-const amina = (users as UserProfile[]).find((u) => u.id === "amina")!;
-const chidi = (users as UserProfile[]).find((u) => u.id === "chidi")!;
+const amina = (users as UserProfile[]).find((u) => u.id.startsWith("amina"))!;
+const chidi = (users as UserProfile[]).find((u) => u.id.startsWith("chidi"))!;
 const opp = (id: string) => (opportunities as Opportunity[]).find((o) => o.id === id)!.requirements;
 
 const base: Requirements = {

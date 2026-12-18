@@ -56,7 +56,7 @@ export interface Opportunity {
   type: OpportunityType;
   location: string;
   source: string;
-  link: string | null;
+  sourceUrl: string | null;
   summary: string;
   rawText: string;
   requirements: Requirements;
@@ -84,13 +84,28 @@ export interface Verdict {
 
 export type ResultSource = "template" | "ai" | "fallback";
 
+export type SavedStatus = "saved" | "preparing" | "applied";
+
+export interface ChecklistItem {
+  label: string;
+  done: boolean;
+}
+
+export interface ProfileEdits {
+  educationLevel: EducationLevel;
+  fieldOfStudy: string;
+  cgpa: number;
+  cgpaScale: number;
+  state: string;
+}
+
 export interface CheckResult {
   opportunity: {
     id: string;
     title: string;
     organisation: string;
     type: OpportunityType;
-    link: string | null;
+    sourceUrl: string | null;
   };
   requirements: Requirements;
   verdict: Verdict;
