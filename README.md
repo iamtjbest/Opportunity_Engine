@@ -120,18 +120,24 @@ Notes: saved lists and custom profile edits live in each browser's `localStorage
 
 ```
 app/
+  page.tsx          landing page (Discover -> Understand -> Match -> Rank -> Explain -> Act -> Track -> Learn)
+  about/            how Opzy's matching & ranking model works
+  faq/              answers on eligibility, Missing info, and privacy
+  signup/           mock signup + demo presets -> /onboarding
+  onboarding/       guided profile + opportunity type + cadence setup
   login/            login page + demo accounts box
-  dashboard/        top bar, stats strip, opportunity list, My list tracker, Profile
+  dashboard/        top bar, split hero, matched feed, My list / Applications tracker, Profile
   api/check/        AI extraction + explanation route
   api/opportunities/ GET listings from Postgres (or offline fallback)
   api/ingest/       cron-protected collector route (CRON_SECRET)
-  actions.ts        mock login/logout + refreshOpportunities server action
-components/         VerdictCard, VerdictBadge, CheckBox, ProfilePanel, MyListTracker, hooks
+  actions.ts        mock login/signup/logout + refreshOpportunities server action
+components/         PublicHeader, VerdictCard, VerdictBadge, CheckBox, ProfilePanel, MyListTracker, hooks
 lib/
   db.ts             Neon Postgres client and schema helpers
   sources.ts        Remotive API mapper + 6h cooldown
   ingest.ts         shared collector (dedupe, 10/run cap, Gemini extraction)
-  verdict.ts        rule engine + stats helper (no AI)
+  verdict.ts        hard-constraint rule engine + stats helper (no AI)
+  matching.ts       soft-signal matching, ranking, and plain-English explanations
   profile.ts        profile edit validation and merging
   tracker.ts        My list status, checklist, and days-left helpers
   explain.ts        template explanations / next steps
@@ -140,7 +146,7 @@ lib/
   sanitize.ts       cleans extracted JSON
 scripts/            seed.mjs (npm run seed)
 data/               users.json, opportunities.json
-tests/              verdict, helper, and ingest tests (Vitest)
+tests/              verdict, helper, ingest, and matching tests (Vitest)
 ```
 
 ## AI tools and libraries used

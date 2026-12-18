@@ -26,6 +26,30 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   redirect("/dashboard");
 }
 
+export async function signup(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const presetId = String(formData.get("presetId") ?? "").trim();
+
+  if (!email || !password) {
+    return { error: "Enter an email and password, or pick a demo signup preset." };
+  }
+
+  // Mock signup maps onto a demo session id (defaulting to amina or chosen preset) and opens Onboarding.
+  const matched = findUserByLogin(email, password);
+  const userId = matched?.id ?? (presetId || "amina");
+
+  const store = await cookies();
+  store.set(SESSION_COOKIE, userId, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+  redirect("/onboarding");
+}
+
 export async function logout() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);

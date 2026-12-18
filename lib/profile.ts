@@ -1,6 +1,26 @@
-// Profile edit validation and merging, shared by the Profile UI and /api/check.
+// Profile edit validation and merging, shared by Onboarding, Profile UI, and /api/check.
 
-import { EDUCATION_LEVELS, type EducationLevel, type ProfileEdits, type PublicUser, type UserProfile } from "./types";
+import {
+  EDUCATION_LEVELS,
+  type EducationLevel,
+  type NotificationCadence,
+  type OpportunityType,
+  type ProfileEdits,
+  type PublicUser,
+  type UserProfile,
+} from "./types";
+
+const OPP_TYPES: OpportunityType[] = ["scholarship", "internship", "fellowship", "job", "other"];
+const CADENCES: NotificationCadence[] = ["daily", "weekly", "urgent", "off"];
+
+function cleanTags(v: unknown, max = 12): string[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  return v
+    .filter((x): x is string => typeof x === "string")
+    .map((s) => s.trim().slice(0, 50))
+    .filter(Boolean)
+    .slice(0, max);
+}
 
 export function validateProfileEdits(
   raw: unknown,
@@ -27,6 +47,16 @@ export function validateProfileEdits(
     return { ok: false, error: `CGPA must be between 0 and ${cgpaScale.toFixed(1)}.` };
   }
 
+  const skills = cleanTags(r.skills);
+  const interests = cleanTags(r.interests);
+  const experience = typeof r.experience === "string" ? r.experience.trim().slice(0, 200) : undefined;
+  const preferredTypes = Array.isArray(r.preferredTypes)
+    ? (r.preferredTypes.filter((t) => OPP_TYPES.includes(t as OpportunityType)) as OpportunityType[])
+    : undefined;
+  const notificationCadence = CADENCES.includes(r.notificationCadence as NotificationCadence)
+    ? (r.notificationCadence as NotificationCadence)
+    : undefined;
+
   return {
     ok: true,
     edits: {
@@ -35,6 +65,11 @@ export function validateProfileEdits(
       cgpa: Math.round(cgpa * 100) / 100,
       cgpaScale: Math.round(cgpaScale * 100) / 100,
       state,
+      ...(skills !== undefined ? { skills } : {}),
+      ...(interests !== undefined ? { interests } : {}),
+      ...(experience !== undefined ? { experience } : {}),
+      ...(preferredTypes !== undefined ? { preferredTypes } : {}),
+      ...(notificationCadence !== undefined ? { notificationCadence } : {}),
     },
   };
 }
@@ -48,6 +83,8 @@ export function mergeProfile<T extends PublicUser | UserProfile>(base: T, raw: u
   return {
     ...base,
     ...edits,
+    skills: edits.skills ?? base.skills,
+    interests: edits.interests ?? base.interests,
     gradeClass: gradeChanged ? null : base.gradeClass,
   };
 }

@@ -44,3 +44,10 @@ Short log of what was built and what was asked to change.
 - **Collector**: added `lib/sources.ts` (Remotive only, clear `User-Agent`, 6h cooldown, `"via Remotive"` attribution) and `lib/ingest.ts` (dedupe by `sourceUrl`, max 10 new items/run, optional Gemini extraction, never storing full article text). Removed Hackalist as requested.
 - **Triggers**: added `GET /api/ingest` (protected by `CRON_SECRET` only), `vercel.json` (`0 6 * * *`), and dashboard **Refresh opportunities** server action.
 - **Tests & Docs**: added `tests/ingest.test.ts` (6 tests: deduplication, cooldown, snippet limit, Remotive mapping, `sanitizeRequirements` / `sanitizeMeta`; 30 tests total) and updated `README.md`.
+
+### v4 updates (Full user journey, matching & ranking, trust explanations)
+- **Public pages**: replaced `/` redirect with a full Landing page (`Discover → Understand → Match → Rank → Explain → Act → Track → Learn`), plus `/about`, `/faq`, and `/signup` (with mock signup presets matching `/login`).
+- **Onboarding & Profile**: added `/onboarding` after signup and expanded `ProfilePanel` to edit skills, experience, interests, preferred opportunity types, and notification cadence (`daily`, `weekly`, `urgent`, `off`).
+- **Matching & Ranking (`lib/matching.ts`)**: added soft-signal matching, ranking within deterministic eligibility tiers, and a visible plain-language **"Why this matched"** explanation on every card.
+- **Feed actions**: added `useFeedPrefs` for **Dismiss** / **Restore** and relevance **Feedback** buttons, plus **All saved / Preparing / Applications** filter tabs in **My list**.
+- **Tests**: added `tests/matching.test.ts` (32 tests total).

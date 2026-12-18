@@ -13,6 +13,8 @@ export type OpportunityType = "scholarship" | "internship" | "fellowship" | "job
 
 export type OpportunityOrigin = "seed" | "collected";
 
+export type NotificationCadence = "daily" | "weekly" | "urgent" | "off";
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -30,6 +32,9 @@ export interface UserProfile {
   graduationYear: number; // expected or actual
   interests: string[];
   skills: string[];
+  experience?: string;
+  preferredTypes?: OpportunityType[];
+  notificationCadence?: NotificationCadence;
 }
 
 export type PublicUser = Omit<UserProfile, "password">;
@@ -100,6 +105,18 @@ export interface ProfileEdits {
   cgpa: number;
   cgpaScale: number;
   state: string;
+  skills?: string[];
+  interests?: string[];
+  experience?: string;
+  preferredTypes?: OpportunityType[];
+  notificationCadence?: NotificationCadence;
+}
+
+export interface OpportunityFeedback {
+  relevant: boolean | null;
+  eligibleConfirmed: boolean | null;
+  applied: boolean | null;
+  updatedAt: string;
 }
 
 export interface CheckResult {
