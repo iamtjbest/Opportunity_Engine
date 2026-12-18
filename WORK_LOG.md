@@ -1,0 +1,31 @@
+# Opzy work log
+
+Short log of what was built and what was asked to change.
+
+## 2026-12-18
+
+### Requests / changes from you
+- Add a `.gitignore` (done before planning).
+- Today is 18 Dec 2026: sample deadlines mostly early 2027, one passed in Nov 2026.
+- Store the CGPA scale in each profile (`cgpa` + `cgpaScale`).
+- Add step 9: deploy on Vercel with the key as an env variable.
+- Saved lists use localStorage (per user).
+- Model name read from `GEMINI_MODEL`, default `gemini-3.8-flash`; added to `.env.example`.
+- Mark fallback mode clearly in the README.
+- Do not commit; give a one-line commit message after each step.
+- Put the key in `.env.local` (`GEMINI_API_KEY=...`, then `GEMINI_MODEL=`).
+
+### Built
+1. **Scaffold**: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Vitest. Bricolage Grotesque via `next/font`, brand colours as Tailwind theme tokens, no animations. `.env.example` + `.env.local` (git-ignored).
+2. **Data**: `data/users.json` (Amina, Chidi, with `cgpa` + `cgpaScale`), `data/opportunities.json` (8 fictional listings: 3 scholarships, 2 fellowships, 1 internship, 2 jobs; one closed 30 Nov 2026; one with missing info).
+3. **Mock login**: email/password form plus a demo accounts box with "Use this account". The cookie holds the demo user id.
+4. **Dashboard + verdict cards**: profile chips, verdict filters, opportunity cards with large badges, expandable verdict card (status, reason per rule, other requirements, 2–3 next steps).
+5. **Verdict logic**: `lib/verdict.ts` (pure code). Fail → Not eligible; null important rule → Missing info; else Eligible. 4.0/5.0 scale conversion, degree class ranking, region matching, state restriction. 17 Vitest tests (one per verdict + edge cases + sample data expectations).
+6. **My list**: localStorage per user, "My list" tab sorted by deadline.
+7. **Check an opportunity**: `/api/check` → Gemini extraction (strict JSON schema, nulls) → sanitize → rule engine → Gemini explanation. Fallback mode: keyword extractor + templates, clearly labelled on the card. Shows extracted JSON for reuse in `opportunities.json`.
+8. **Polish + README**: README with run steps, fallback mode section, data format, Vercel deploy, tools used.
+9. **Vercel deploy**: documented in the README (env vars set in the Vercel dashboard).
+
+### Notes / issues found
+- `npm run build` (Turbopack) fails on this machine with "worker processes could not connect" because local loopback connections are blocked. `npx next build --webpack` works. `npm run dev` and Vercel builds are not affected by this.
+- `gemini-3.8-flash` returned **503 "high demand"** and slow responses when `thinkingConfig` was set; removed `thinkingConfig` (cutting typical latency to a few seconds) and added automatic retries for 429/500/503. If it still times out or fails, the app falls back and says so.

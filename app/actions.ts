@@ -1,0 +1,31 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { findUserByLogin } from "@/lib/data";
+import { SESSION_COOKIE } from "@/lib/session";
+
+export type LoginState = { error: string | null };
+
+export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const user = findUserByLogin(email, password);
+  if (!user) return { error: "Email or password is wrong. Use one of the demo accounts." };
+
+  const store = await cookies();
+  store.set(SESSION_COOKIE, user.id, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+  redirect("/dashboard");
+}
+
+export async function logout() {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+  redirect("/login");
+}

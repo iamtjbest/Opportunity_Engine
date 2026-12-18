@@ -1,0 +1,62 @@
+[
+  {
+    "id": "amina",
+    "name": "Amina Yusuf Maigoro",
+    "email": "yusufmeenah01@gmail.com",
+    "password": "amina123",
+    "country": "Nigeria",
+    "state": "Kaduna",
+    "city": "Zaria",
+    "educationLevel": "undergraduate",
+    "yearOfStudy": 3,
+    "fieldOfStudy": "Computer Engineering",
+    "cgpa": 4.21,
+    "cgpaScale": 5.0,
+    "gradeClass": "Second Class Upper",
+    "graduationYear": 2028,
+    "interests": [
+      "Embedded systems",
+      "Women in tech",
+      "Scholarships",
+      "Software internships"
+    ],
+    "skills": [
+      "C",
+      "Python",
+      "Arduino",
+      "Circuit design",
+      "Git"
+    ]
+  },
+  {
+    "id": "chidi David",
+    "name": "",
+    "email": "chididave@gmail.com",
+    "password": "chidi123",
+    "country": "Nigeria",
+    "state": "Kwara",
+    "city": "Ilorin",
+    "educationLevel": "graduate",
+    "yearOfStudy": null,
+    "fieldOfStudy": "Economics",
+    "cgpa": 3.92,
+    "cgpaScale": 5.0,
+    "gradeClass": "Second Class Upper",
+    "graduationYear": 2026,
+    "interests": [
+      "Fintech",
+      "Policy research",
+      "Graduate jobs",
+      "Fellowships",
+      "Hackathons",
+      "AI/ML"
+    ],
+    "skills": [
+      "Excel",
+      "Stata",
+      "Data analysis",
+      "Report writing",
+      "Public speaking"
+    ]
+  }
+]

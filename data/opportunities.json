@@ -1,0 +1,162 @@
+[
+  {
+    "id": "kwara-youth-tech-fellowship-2027",
+    "title": "Kwara Youth Tech Fellowship 2027",
+    "organisation": "Kwara Digital Futures Hub (sample)",
+    "type": "fellowship",
+    "location": "Ilorin, Kwara (hybrid)",
+    "source": "WhatsApp group (sample)",
+    "link": null,
+    "summary": "6-month paid fellowship for recent graduates living in Kwara State. Any discipline.",
+    "rawText": "Kwara Youth Tech Fellowship 2027. A 6-month paid fellowship (N150,000 monthly stipend) for young graduates resident in Kwara State. Open to graduates of any discipline who completed their first degree in 2024, 2025 or 2026. Applicants must be Nigerian and live in Kwara State. Deadline: 31 January 2027. Submit CV and a 300-word statement.",
+    "requirements": {
+      "deadline": "2027-01-31",
+      "allowedCountries": ["Nigeria"],
+      "allowedStates": ["Kwara"],
+      "educationLevels": ["graduate"],
+      "fields": ["Any"],
+      "minGrade": null,
+      "otherRequirements": ["Graduated in 2024, 2025 or 2026", "CV", "300-word statement"]
+    }
+  },
+  {
+    "id": "women-in-engineering-scholarship-2027",
+    "title": "Women in Engineering Undergraduate Scholarship",
+    "organisation": "Savannah Engineering Foundation (sample)",
+    "type": "scholarship",
+    "location": "Nigeria (remote application)",
+    "source": "X / Twitter post (sample)",
+    "link": null,
+    "summary": "N400,000 yearly scholarship for female engineering undergraduates in 200L to 400L.",
+    "rawText": "Women in Engineering Undergraduate Scholarship. The Savannah Engineering Foundation awards N400,000 per year to female Nigerian undergraduates in 200L to 400L studying any Engineering course at an accredited Nigerian university. Minimum CGPA of 3.50 on a 5.0 scale. Deadline: 15 February 2027. Upload your latest transcript and a letter from your HOD.",
+    "requirements": {
+      "deadline": "2027-02-15",
+      "allowedCountries": ["Nigeria"],
+      "allowedStates": null,
+      "educationLevels": ["undergraduate"],
+      "fields": ["Engineering"],
+      "minGrade": { "cgpa": 3.5, "scale": 5.0, "classification": null },
+      "otherRequirements": ["Female applicants", "200L to 400L", "Latest transcript", "Letter from HOD"]
+    }
+  },
+  {
+    "id": "fintech-graduate-analyst-2027",
+    "title": "Graduate Analyst Programme (Fintech)",
+    "organisation": "Naira Ledger Ltd (sample)",
+    "type": "job",
+    "location": "Lagos (on-site)",
+    "source": "LinkedIn post (sample)",
+    "link": null,
+    "summary": "Entry-level analyst role for graduates in Economics, Finance, Accounting or Statistics.",
+    "rawText": "Naira Ledger is hiring Graduate Analysts for its 2027 cohort. Requirements: a first degree in Economics, Finance, Accounting or Statistics with a minimum of Second Class Upper. Must be a Nigerian citizen, completed NYSC or have an exemption letter. Strong Excel skills. Applications close 20 January 2027.",
+    "requirements": {
+      "deadline": "2027-01-20",
+      "allowedCountries": ["Nigeria"],
+      "allowedStates": null,
+      "educationLevels": ["graduate"],
+      "fields": ["Economics", "Finance", "Accounting", "Statistics"],
+      "minGrade": { "cgpa": null, "scale": null, "classification": "Second Class Upper" },
+      "otherRequirements": ["NYSC completed or exemption letter", "Strong Excel skills"]
+    }
+  },
+  {
+    "id": "pan-african-software-internship-2027",
+    "title": "Pan-African Software Engineering Internship",
+    "organisation": "Baobab Cloud Labs (sample)",
+    "type": "internship",
+    "location": "Remote (Africa)",
+    "source": "School department group (sample)",
+    "link": null,
+    "summary": "12-week paid remote internship for computing and engineering undergraduates in Africa.",
+    "rawText": "Baobab Cloud Labs Summer 2027 Software Engineering Internship. 12 weeks, paid, fully remote. Open to undergraduate students in any African country studying Computer Science, Computer Engineering, Software Engineering or Electrical Engineering. Minimum CGPA 3.0/4.0 or equivalent. You should know at least one programming language. Apply by 1 March 2027.",
+    "requirements": {
+      "deadline": "2027-03-01",
+      "allowedCountries": ["Africa"],
+      "allowedStates": null,
+      "educationLevels": ["undergraduate"],
+      "fields": ["Computer Science", "Computer Engineering", "Software Engineering", "Electrical Engineering"],
+      "minGrade": { "cgpa": 3.0, "scale": 4.0, "classification": null },
+      "otherRequirements": ["Know at least one programming language"]
+    }
+  },
+  {
+    "id": "harmattan-data-bootcamp-scholarship-2026",
+    "title": "Harmattan Data Bootcamp Scholarship",
+    "organisation": "Sahel Data Academy (sample)",
+    "type": "scholarship",
+    "location": "Online",
+    "source": "Blog post (sample)",
+    "link": null,
+    "summary": "Full scholarship for an 8-week online data analysis bootcamp. Applications have closed.",
+    "rawText": "Harmattan Data Bootcamp Scholarship. Sahel Data Academy offers 200 full scholarships for its 8-week online data analysis bootcamp. Open to Nigerian undergraduates and graduates of any discipline. Deadline: 30 November 2026.",
+    "requirements": {
+      "deadline": "2026-11-30",
+      "allowedCountries": ["Nigeria"],
+      "allowedStates": null,
+      "educationLevels": ["undergraduate", "graduate"],
+      "fields": ["Any"],
+      "minGrade": null,
+      "otherRequirements": []
+    }
+  },
+  {
+    "id": "community-impact-fellowship",
+    "title": "Community Impact Leaders Fellowship",
+    "organisation": "Bridgeway Initiative (sample)",
+    "type": "fellowship",
+    "location": "Not stated",
+    "source": "Forwarded WhatsApp message (sample)",
+    "link": null,
+    "summary": "Leadership fellowship for young people. The listing does not say who can apply or when it closes.",
+    "rawText": "Exciting opportunity!! The Community Impact Leaders Fellowship is now open for young changemakers passionate about their communities. Fellows get mentorship, a laptop and a stipend. Applications are open now, apply soon! Link in bio.",
+    "requirements": {
+      "deadline": null,
+      "allowedCountries": null,
+      "allowedStates": null,
+      "educationLevels": null,
+      "fields": null,
+      "minGrade": null,
+      "otherRequirements": ["Passion for community development"]
+    }
+  },
+  {
+    "id": "global-masters-scholarship-2027",
+    "title": "Global Leaders Masters Scholarship",
+    "organisation": "Meridian Scholars Trust (sample)",
+    "type": "scholarship",
+    "location": "United Kingdom",
+    "source": "Scholarship blog (sample)",
+    "link": null,
+    "summary": "Fully funded one-year master's for graduates from developing countries with a First Class degree.",
+    "rawText": "Meridian Scholars Trust Global Leaders Masters Scholarship 2027/28. Fully funded one-year master's degree in the UK. Open to citizens of any country listed as developing, including Nigeria. Applicants must hold a First Class (or equivalent) bachelor's degree in Economics, Public Policy, Development Studies or a related Social Science. Deadline: 15 March 2027.",
+    "requirements": {
+      "deadline": "2027-03-15",
+      "allowedCountries": ["Any"],
+      "allowedStates": null,
+      "educationLevels": ["graduate"],
+      "fields": ["Economics", "Public Policy", "Development Studies", "Social Sciences"],
+      "minGrade": { "cgpa": null, "scale": null, "classification": "First Class" },
+      "otherRequirements": ["Citizen of a developing country", "Two references"]
+    }
+  },
+  {
+    "id": "remote-customer-success-associate-2027",
+    "title": "Remote Customer Success Associate (Part-time)",
+    "organisation": "Kola Commerce (sample)",
+    "type": "job",
+    "location": "Remote (Nigeria)",
+    "source": "LinkedIn post (sample)",
+    "link": null,
+    "summary": "Part-time remote role open to Nigerian students and graduates of any discipline.",
+    "rawText": "Kola Commerce is hiring part-time Customer Success Associates (20 hrs/week, remote). Open to Nigerian undergraduates and graduates of any course. Good written English and a reliable internet connection required. Deadline: 10 January 2027.",
+    "requirements": {
+      "deadline": "2027-01-10",
+      "allowedCountries": ["Nigeria"],
+      "allowedStates": null,
+      "educationLevels": ["undergraduate", "graduate"],
+      "fields": ["Any"],
+      "minGrade": null,
+      "otherRequirements": ["Good written English", "Reliable internet connection", "20 hours per week"]
+    }
+  }
+]
