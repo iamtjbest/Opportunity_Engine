@@ -37,3 +37,10 @@ Short log of what was built and what was asked to change.
 - **Source links & My list tracker**: added `sourceUrl` (`example.com` placeholders), "Sample listing" badges, "View and apply" buttons across cards/verdicts/list, and My list tracker (`Saved` / `Preparing` / `Applied`, days left, interactive requirement checklist).
 - **Check box**: moved below the list; post-check card shows **Add to my list** and **View and apply** when a URL is entered.
 - **Tests**: kept all 17 verdict tests passing and added 7 tests in `tests/helpers.test.ts` (24 total).
+
+### v3 updates (Neon Postgres + Remotive collector)
+- **Database**: added `@neondatabase/serverless` in `lib/db.ts` reading `DATABASE_URL` from env, creating `opportunities` (`<= 500`-char `snippet`, unique `source_url`, `requirements` `jsonb`, `origin`) and `ingest_meta`, plus `scripts/seed.mjs` (`npm run seed`).
+- **Listings API & fallback**: added `GET /api/opportunities` and updated Dashboard to read from Postgres with automatic fallback to `data/opportunities.json` ("Offline sample data" notice).
+- **Collector**: added `lib/sources.ts` (Remotive only, clear `User-Agent`, 6h cooldown, `"via Remotive"` attribution) and `lib/ingest.ts` (dedupe by `sourceUrl`, max 10 new items/run, optional Gemini extraction, never storing full article text). Removed Hackalist as requested.
+- **Triggers**: added `GET /api/ingest` (protected by `CRON_SECRET` only), `vercel.json` (`0 6 * * *`), and dashboard **Refresh opportunities** server action.
+- **Tests & Docs**: added `tests/ingest.test.ts` (deduplication, cooldown, snippet limit, Remotive mapping, `sanitizeRequirements` / `sanitizeMeta`) and updated `README.md`.

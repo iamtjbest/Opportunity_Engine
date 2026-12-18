@@ -62,6 +62,17 @@ npm test
 |---|---|---|---|
 | `GEMINI_API_KEY` | For AI mode | none | Server only. Never sent to the browser. Never commit `.env.local`. |
 | `GEMINI_MODEL` | No | `gemini-3.8-flash` | Any Gemini model name, e.g. `gemini-3.5-flash`. |
+| `DATABASE_URL` | For live DB | none | Neon Postgres connection string. Without it, Opzy falls back to `data/opportunities.json`. |
+| `CRON_SECRET` | For `/api/ingest` | none | Bearer token checked by `GET /api/ingest` (`Authorization: Bearer <CRON_SECRET>`). |
+
+## Data pipeline (Neon Postgres + Remotive collector)
+
+- **Database (`lib/db.ts`)**: Neon Postgres (`@neondatabase/serverless`) stores `opportunities` (`id`, `title`, `organisation`, `type`, `location`, `source`, `source_url` unique, `snippet` max 500 chars, `requirements` `jsonb`, `created_at`, `origin`: `"seed"` or `"collected"`) and `ingest_meta` (rate-limit and collection timestamps).
+- **Seed & offline fallback**: `npm run seed` (`scripts/seed.mjs`) loads `data/opportunities.json` into Postgres. `GET /api/opportunities` reads from Postgres; if `DATABASE_URL` is missing, empty, or unreachable, it falls back to `data/opportunities.json` and the dashboard shows an **Offline sample data** notice.
+- **Collector (`lib/ingest.ts`, `lib/sources.ts`)**: fetches remote roles from the Remotive public API (`https://remotive.com/api/remote-jobs`) with a clear `User-Agent`, enforces a **6-hour cooldown** (at most 4 fetches/day), deduplicates by `sourceUrl`, caps at **10 new items per run**, extracts requirements with Gemini when free text is present (otherwise `null` for unstated rules), and stores only structured fields, a `<= 500`-char snippet, and the source link (never full article text). Collected cards show **via Remotive** with a link back.
+- **Triggers**:
+  - **Daily cron**: `vercel.json` schedules `GET /api/ingest` at `0 6 * * *` (once daily on Vercel Hobby), protected by `CRON_SECRET`.
+  - **Manual refresh**: the **Refresh opportunities** button on the dashboard calls a Next.js server action (`refreshOpportunities`), keeping `CRON_SECRET` and `DATABASE_URL` off the browser.
 
 ## ⚠️ Fallback mode (no AI)
 
@@ -97,12 +108,13 @@ Tip: paste a real listing into **Check an opportunity**, open **See extracted re
 
 1. Push the repo to GitHub (`.env.local` is git-ignored).
 2. On vercel.com, click **Add New → Project** and import the repo. The framework is detected as Next.js and no build settings are needed.
-3. Under **Settings → Environment Variables**, add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) for Production and Preview.
-4. Deploy. If you change env variables later, redeploy for them to apply.
+3. Add **Neon Postgres** from the Vercel Marketplace (sets `DATABASE_URL` automatically).
+4. Under **Settings → Environment Variables**, add `GEMINI_API_KEY`, `CRON_SECRET` (a random secret string for Vercel Cron), and optionally `GEMINI_MODEL`.
+5. Deploy, then run `npm run seed` locally once (with `DATABASE_URL` in `.env.local`) to seed the 8 starter opportunities. `vercel.json` will trigger `/api/ingest` daily at `06:00 UTC`.
 
-Or use the CLI: `npm i -g vercel`, `vercel`, `vercel env add GEMINI_API_KEY`, `vercel --prod`.
+Or use the CLI: `npm i -g vercel`, `vercel`, `vercel env add GEMINI_API_KEY`, `vercel env add CRON_SECRET`, `vercel --prod`.
 
-Notes: the data is read from bundled JSON (read-only on Vercel, which is fine), and saved lists live in each browser's localStorage.
+Notes: saved lists and custom profile edits live in each browser's `localStorage`.
 
 ## Project structure
 
@@ -110,10 +122,15 @@ Notes: the data is read from bundled JSON (read-only on Vercel, which is fine), 
 app/
   login/            login page + demo accounts box
   dashboard/        top bar, stats strip, opportunity list, My list tracker, Profile
-  api/check/        the one AI route (Gemini extraction + explanation)
-  actions.ts        mock login/logout (cookie holds the demo user id)
+  api/check/        AI extraction + explanation route
+  api/opportunities/ GET listings from Postgres (or offline fallback)
+  api/ingest/       cron-protected collector route (CRON_SECRET)
+  actions.ts        mock login/logout + refreshOpportunities server action
 components/         VerdictCard, VerdictBadge, CheckBox, ProfilePanel, MyListTracker, hooks
 lib/
+  db.ts             Neon Postgres client and schema helpers
+  sources.ts        Remotive API mapper + 6h cooldown
+  ingest.ts         shared collector (dedupe, 10/run cap, Gemini extraction)
   verdict.ts        rule engine + stats helper (no AI)
   profile.ts        profile edit validation and merging
   tracker.ts        My list status, checklist, and days-left helpers
@@ -121,8 +138,9 @@ lib/
   gemini.ts         Gemini REST calls (server only)
   heuristic.ts      fallback keyword extractor
   sanitize.ts       cleans extracted JSON
+scripts/            seed.mjs (npm run seed)
 data/               users.json, opportunities.json
-tests/              verdict + helper tests (Vitest)
+tests/              verdict, helper, and ingest tests (Vitest)
 ```
 
 ## AI tools and libraries used
