@@ -2,8 +2,10 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { findUserByLogin } from "@/lib/data";
-import { SESSION_COOKIE } from "@/lib/session";
+import { findUserByLogin, loadOpportunities } from "@/lib/data";
+import { runIngest, type IngestSummary } from "@/lib/ingest";
+import { getCurrentUser, SESSION_COOKIE } from "@/lib/session";
+import type { Opportunity } from "@/lib/types";
 
 export type LoginState = { error: string | null };
 
@@ -28,4 +30,17 @@ export async function logout() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   redirect("/login");
+}
+
+export async function refreshOpportunities(): Promise<{
+  summary: IngestSummary;
+  opportunities: Opportunity[];
+  offline: boolean;
+}> {
+  if (!(await getCurrentUser())) {
+    throw new Error("Please log in first.");
+  }
+  const summary = await runIngest();
+  const { opportunities, offline } = await loadOpportunities();
+  return { summary, opportunities, offline };
 }
