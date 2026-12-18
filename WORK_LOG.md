@@ -29,3 +29,11 @@ Short log of what was built and what was asked to change.
 ### Notes / issues found
 - `npm run build` (Turbopack) fails on this machine with "worker processes could not connect" because local loopback connections are blocked. `npx next build --webpack` works. `npm run dev` and Vercel builds are not affected by this.
 - `gemini-3.8-flash` returned **503 "high demand"** and slow responses when `thinkingConfig` was set; removed `thinkingConfig` (cutting typical latency to a few seconds) and added automatic retries for 429/500/503. If it still times out or fails, the app falls back and says so.
+
+### v2 updates
+- **Brand**: added "Never miss an opportunity that fits you" and positioning line to login hero, metadata, and README.
+- **Top bar & stats strip**: added top bar navigation (`Opportunities`, `My list`, `Profile`, `Check an opportunity` scroll button, `Log out`) and 3-card stats strip (`Eligible`, `Missing info`, `Closing in 30d`).
+- **Profile page**: editable education level, field, CGPA + scale, and state saved in `localStorage` per user with validation (client + server) and **Reset to demo profile**; verdicts and stats recompute immediately.
+- **Source links & My list tracker**: added `sourceUrl` (`example.com` placeholders), "Sample listing" badges, "View and apply" buttons across cards/verdicts/list, and My list tracker (`Saved` / `Preparing` / `Applied`, days left, interactive requirement checklist).
+- **Check box**: moved below the list; post-check card shows **Add to my list** and **View and apply** when a URL is entered.
+- **Tests**: kept all 17 verdict tests passing and added 7 tests in `tests/helpers.test.ts` (24 total).

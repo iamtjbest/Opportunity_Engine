@@ -10,7 +10,7 @@ Nigerian students and graduates miss scholarships, fellowships, internships and 
 - **Not eligible**: you fail at least one rule (including a passed deadline)
 - **Missing info**: the listing does not say something important (deadline, country or education level)
 
-Each verdict shows a reason for every rule checked (deadline, country/state, education level, field, grade) and 2 or 3 next steps. You can save opportunities to **My list**.
+Each verdict shows a reason for every rule checked (deadline, country/state, education level, field, grade) and 2 or 3 next steps. You can edit your profile to test how verdicts change, save opportunities to **My list**, and track your progress (`Saved`, `Preparing`, `Applied`) with an application checklist and **View and apply** links.
 
 > All people and listings are fictional test data. There is no real authentication.
 
@@ -109,18 +109,20 @@ Notes: the data is read from bundled JSON (read-only on Vercel, which is fine), 
 ```
 app/
   login/            login page + demo accounts box
-  dashboard/        opportunity list, filters, My list tab
+  dashboard/        top bar, stats strip, opportunity list, My list tracker, Profile
   api/check/        the one AI route (Gemini extraction + explanation)
   actions.ts        mock login/logout (cookie holds the demo user id)
-components/         VerdictCard, VerdictBadge, CheckBox (paste box), useSavedList
+components/         VerdictCard, VerdictBadge, CheckBox, ProfilePanel, MyListTracker, hooks
 lib/
-  verdict.ts        rule engine (no AI)
+  verdict.ts        rule engine + stats helper (no AI)
+  profile.ts        profile edit validation and merging
+  tracker.ts        My list status, checklist, and days-left helpers
   explain.ts        template explanations / next steps
   gemini.ts         Gemini REST calls (server only)
   heuristic.ts      fallback keyword extractor
   sanitize.ts       cleans extracted JSON
 data/               users.json, opportunities.json
-tests/              verdict tests (Vitest)
+tests/              verdict + helper tests (Vitest)
 ```
 
 ## AI tools and libraries used
