@@ -230,12 +230,6 @@ export default function CheckBox({ saved, profile }: { saved: Saved; profile?: P
               </a>
             )}
           </div>
-
-          <details className="rounded-xl bg-black/5 p-4 text-sm">
-            <summary className="cursor-pointer font-semibold">See extracted requirements (JSON)</summary>
-            <p className="mt-2 text-ink/70">You can paste this into data/opportunities.json as the &quot;requirements&quot; of a new listing.</p>
-            <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs">{JSON.stringify(result.requirements, null, 2)}</pre>
-          </details>
         </div>
       )}
     </section>

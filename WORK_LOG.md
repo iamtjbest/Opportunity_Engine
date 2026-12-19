@@ -51,3 +51,8 @@ Short log of what was built and what was asked to change.
 - **Matching & Ranking (`lib/matching.ts`)**: added soft-signal matching, ranking within deterministic eligibility tiers, and a visible plain-language **"Why this matched"** explanation on every card.
 - **Feed actions**: added `useFeedPrefs` for **Dismiss** / **Restore** and relevance **Feedback** buttons, plus **All saved / Preparing / Applications** filter tabs in **My list**.
 - **Tests**: added `tests/matching.test.ts` (32 tests total).
+
+### Stack & polish updates
+- **Stack**: Antigravity with Claude Opus 5.5 for heavier tasks and Gemini 4 Hydrogen for lighter ones, Gemini API in the app, Vercel, Neon, GitHub.
+- **Profile cadence**: added "Preference saved. Alerts coming soon." note under Notifications & match cadence.
+- **CheckBox**: renamed/restructured to "Found one we missed?" (3-step flow + "Try an example" + "How Opzy decided" strip) and hid the raw "See extracted requirements (JSON)" block.

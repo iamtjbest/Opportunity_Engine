@@ -149,13 +149,13 @@ data/               users.json, opportunities.json
 tests/              verdict, helper, ingest, and matching tests (Vitest)
 ```
 
-## AI tools and libraries used
+## AI tools and stack
 
-- **Antigravity** (Google's agentic coding tool), running a Claude model, was used to plan and write the code, following the build brief and the change requests in `WORK_LOG.md`.
-- **Google Gemini API** (`gemini-3.8-flash` by default) for requirement extraction and plain-language explanations, called over REST from a server route.
-- **Next.js 16** (App Router), **React 19**, **TypeScript**, **Tailwind CSS 4**.
-- **Vitest** for the verdict tests.
-- **Bricolage Grotesque** from Google Fonts via `next/font`.
+- **Build tools**: Antigravity with Claude Opus 5.5 for heavier tasks and Gemini 4 Hydrogen for lighter ones.
+- **In-app AI**: Gemini API (`gemini-3.8-flash` by default) for requirement extraction and plain-language explanations, called over REST from a server route.
+- **Platform & Database**: Vercel (hosting + daily Cron), Neon (Postgres), GitHub.
+- **Framework & UI**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Bricolage Grotesque (Google Fonts via `next/font`).
+- **Testing**: Vitest (`32` unit tests).
 
 ## Troubleshooting
 

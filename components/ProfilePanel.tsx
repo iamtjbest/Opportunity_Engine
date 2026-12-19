@@ -288,7 +288,9 @@ export default function ProfilePanel({
 
         <div className="border-t border-black/10 pt-5">
           <h3 className="text-base font-bold">Notifications &amp; match cadence</h3>
-          <p className="mt-0.5 text-sm text-ink/70">Choose how often you want future matches delivered.</p>
+          <p className="mt-0.5 text-sm text-ink/70">
+            Choose how often you want future matches delivered. <span className="font-medium text-ink">Preference saved. Alerts coming soon.</span>
+          </p>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             {CADENCE_OPTIONS.map((opt) => (
               <label
